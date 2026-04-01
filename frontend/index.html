@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PhishGuard — URL Threat Detector</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- Background grid -->
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <div class="app">
+
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">PhishGuard</span>
+        <span class="logo-badge">v1.0</span>
+      </div>
+      <nav class="nav">
+        <span class="nav-item active" onclick="showTab('scanner')">Scanner</span>
+        <span class="nav-item" onclick="showTab('batch')">Batch</span>
+        <span class="nav-item" onclick="showTab('about')">About</span>
+      </nav>
+      <div class="status-dot" id="apiStatus" title="API Status"></div>
+    </header>
+
+    <!-- Scanner Tab -->
+    <main class="tab active" id="tab-scanner">
+
+      <div class="hero">
+        <h1 class="hero-title">
+          Detect Phishing URLs<br />
+          <span class="hero-accent">Before They Detect You</span>
+        </h1>
+        <p class="hero-sub">ML-powered analysis using 20 URL features — entropy, structure, keywords & more</p>
+      </div>
+
+      <!-- Input -->
+      <div class="input-card">
+        <div class="input-wrapper">
+          <span class="input-icon">🔗</span>
+          <input
+            type="text"
+            id="urlInput"
+            class="url-input"
+            placeholder="https://example.com/path?query=value"
+            autocomplete="off"
+            spellcheck="false"
+          />
+          <button class="clear-btn" id="clearBtn" onclick="clearInput()">✕</button>
+        </div>
+        <button class="analyze-btn" id="analyzeBtn" onclick="analyzeURL()">
+          <span class="btn-text">Analyze</span>
+          <span class="btn-loader hidden">
+            <span class="loader-dot"></span>
+            <span class="loader-dot"></span>
+            <span class="loader-dot"></span>
+          </span>
+        </button>
+      </div>
+
+      <!-- Quick test examples -->
+      <div class="examples">
+        <span class="examples-label">Quick test:</span>
+        <button class="example-pill safe" onclick="testURL('https://www.github.com/torvalds')">✓ Legit</button>
+        <button class="example-pill danger" onclick="testURL('http://paypal-secure-login.phishing.net/verify?token=abc')">⚠ Phish</button>
+        <button class="example-pill danger" onclick="testURL('http://192.168.1.1/bank/login.php?redirect=evil.com')">⚠ IP URL</button>
+      </div>
+
+      <!-- Result Panel -->
+      <div class="result-panel hidden" id="resultPanel">
+
+        <!-- Verdict Banner -->
+        <div class="verdict-banner" id="verdictBanner">
+          <div class="verdict-icon" id="verdictIcon"></div>
+          <div class="verdict-info">
+            <div class="verdict-label" id="verdictLabel"></div>
+            <div class="verdict-url" id="verdictURL"></div>
+          </div>
+          <div class="verdict-prob">
+            <div class="prob-ring-wrapper">
+              <svg class="prob-ring" viewBox="0 0 80 80">
+                <circle class="ring-bg" cx="40" cy="40" r="32"/>
+                <circle class="ring-fill" id="ringFill" cx="40" cy="40" r="32"/>
+              </svg>
+              <div class="prob-value" id="probValue"></div>
+            </div>
+            <div class="prob-label">Phishing Risk</div>
+          </div>
+        </div>
+
+        <!-- Feature Grid -->
+        <div class="section-title">Feature Analysis</div>
+        <div class="feature-grid" id="featureGrid"></div>
+
+        <!-- Risk / Safe Factors -->
+        <div class="factors-row">
+          <div class="factors-col" id="riskFactors"></div>
+          <div class="factors-col" id="safeFactors"></div>
+        </div>
+
+      </div>
+
+      <!-- History -->
+      <div class="history-panel" id="historyPanel">
+        <div class="history-header">
+          <span>Recent Scans</span>
+          <button onclick="clearHistory()" class="clear-history">Clear</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+
+    </main>
+
+    <!-- Batch Tab -->
+    <main class="tab" id="tab-batch">
+      <div class="hero">
+        <h1 class="hero-title">Batch <span class="hero-accent">Scanner</span></h1>
+        <p class="hero-sub">Analyze up to 10 URLs at once, one per line</p>
+      </div>
+      <div class="batch-card">
+        <textarea
+          id="batchInput"
+          class="batch-input"
+          placeholder="https://url1.com&#10;https://url2.com&#10;http://suspicious-site.net/login"
+          rows="8"
+        ></textarea>
+        <button class="analyze-btn" onclick="batchAnalyze()">Analyze All</button>
+      </div>
+      <div class="batch-results" id="batchResults"></div>
+    </main>
+
+    <!-- About Tab -->
+    <main class="tab" id="tab-about">
+      <div class="about-content">
+        <h2 class="about-title">How It Works</h2>
+        <div class="about-grid">
+          <div class="about-card">
+            <div class="about-card-num">01</div>
+            <h3>Feature Extraction</h3>
+            <p>Extracts 20 features from every URL — length, entropy, subdomain structure, suspicious keywords, HTTPS usage, IP patterns, encoding tricks, and more.</p>
+          </div>
+          <div class="about-card">
+            <div class="about-card-num">02</div>
+            <h3>ML Ensemble</h3>
+            <p>A voting ensemble of Random Forest (200 trees) and Gradient Boosting classifiers trained on labeled phishing/legitimate URL datasets.</p>
+          </div>
+          <div class="about-card">
+            <div class="about-card-num">03</div>
+            <h3>Risk Scoring</h3>
+            <p>Returns a phishing probability score (0–100%), verdict tier (Legitimate / Suspicious / Phishing), and per-feature explanations.</p>
+          </div>
+          <div class="about-card">
+            <div class="about-card-num">04</div>
+            <h3>Top Signals</h3>
+            <ul>
+              <li>Domain length &amp; entropy</li>
+              <li>Suspicious keyword count</li>
+              <li>HTTPS vs HTTP</li>
+              <li>IP address as hostname</li>
+              <li>Excessive subdomains</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="tech-stack">
+          <span class="tech-badge">Python 3</span>
+          <span class="tech-badge">Flask</span>
+          <span class="tech-badge">scikit-learn</span>
+          <span class="tech-badge">Random Forest</span>
+          <span class="tech-badge">Gradient Boosting</span>
+          <span class="tech-badge">Vanilla JS</span>
+        </div>
+      </div>
+    </main>
+
+    <footer class="footer">
+      <span>PhishGuard © 2025</span>
+    </footer>
+
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
