@@ -35,7 +35,7 @@ A full-stack cybersecurity project that detects whether a URL is **safe or phish
 ## ⚙️ Installation
 
 ```bash
-git clone https://github.com/YOUR_USERNAME/phishing-url-detector.git
+git clone https://github.com/Thilak868/phishing-url-detector.git
 cd phishing-url-detector
 pip install -r requirements.txt
 ```
